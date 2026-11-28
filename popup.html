@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Control text direction on the current website and manage saved website rules.">
+  <title>RTL Enforcer</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="settings.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icons/icon48.png" width="24" height="24" alt=""><h1>RTL Enforcer</h1></div>
+    <div class="header-actions">
+      <button id="language" class="quiet" type="button" lang="ar">عربي</button>
+      <label class="master"><span data-i18n="enabled">Enable</span><input id="enabled" type="checkbox" role="switch"></label>
+    </div>
+  </header>
+  <main>
+    <section class="current" aria-labelledby="currentTitle">
+      <div class="site-title"><h2 id="currentTitle" data-i18n="current">This website</h2><bdi id="hostname" dir="ltr">Loading…</bdi></div>
+      <p id="pageStatus" role="status">Loading…</p>
+      <p id="matchedRule" class="hint" hidden></p>
+      <div class="actions">
+        <button id="temporary" class="primary" type="button" aria-describedby="temporaryHint" disabled>Use temporarily</button>
+        <button id="permanent" type="button" disabled>Always here</button>
+      </div>
+      <p id="temporaryHint" class="hint" data-i18n="temporaryHint">Until this page reloads.</p>
+    </section>
+    <section aria-labelledby="scopeTitle">
+      <h2 id="scopeTitle" data-i18n="scope">Apply to</h2>
+      <fieldset class="mode">
+        <legend class="sr-only" data-i18n="scope">Apply to</legend>
+        <label><input type="radio" name="mode" value="full"><span data-i18n="full">Page text</span></label>
+        <label><input type="radio" name="mode" value="inputs"><span data-i18n="inputs">Writing fields</span></label>
+      </fieldset>
+    </section>
+    <section aria-labelledby="textOptionsTitle">
+      <h2 id="textOptionsTitle" data-i18n="options">Text options</h2>
+      <div class="options">
+        <div class="setting-row direction-row">
+          <label class="check"><input id="dirRtl" type="checkbox"><span data-i18n="direction">Text direction</span></label>
+          <label for="paragraphDirection" class="sr-only" data-i18n="paragraph">Paragraph direction</label>
+          <select id="paragraphDirection" aria-describedby="directionHint alignHint">
+            <option value="rtl" data-i18n="rtl">Force RTL</option>
+            <option value="auto" data-i18n="auto">Auto per paragraph</option>
+          </select>
+        </div>
+        <label class="check"><input id="textAlignRight" type="checkbox"><span data-i18n="align">Align text right</span></label>
+        <label class="check"><input id="arabicFonts" type="checkbox"><span data-i18n="fonts">Arabic-friendly fonts</span></label>
+        <label class="check"><input id="rtlTables" type="checkbox"><span data-i18n="tables">Table direction (page mode)</span></label>
+        <div class="help-row">
+          <p id="directionHint" class="hint" data-i18n="directionHint">Auto follows each paragraph’s first strong character.</p>
+          <p id="alignHint" class="hint" data-i18n="alignHint">Turn off right alignment to follow paragraph direction.</p>
+          <p class="hint" data-i18n="shared">Options apply to all saved websites.</p>
+          <p class="hint" data-i18n="protected">Code and technical fields stay protected.</p>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="sitesTitle">
+      <div class="section-heading"><h2 id="sitesTitle" data-i18n="sites">Saved websites</h2><span id="count" class="count">0</span></div>
+      <ul id="sitesList"></ul>
+      <p id="empty" class="hint" data-i18n="empty">Add a website to enable it on future visits.</p>
+      <form id="siteForm">
+        <label for="siteInput" class="sr-only" data-i18n="domain">Website domain</label>
+        <div class="add-row"><input id="siteInput" type="text" dir="ltr" placeholder="example.com" autocomplete="off" spellcheck="false" aria-describedby="domainHint"><button type="submit" data-i18n="add">Add</button></div>
+        <p id="domainHint" class="hint" data-i18n="domainHint">Use *.example.com for all subdomains.</p>
+      </form>
+    </section>
+    <section class="transfer" aria-labelledby="transferTitle">
+      <div class="transfer-bar"><h2 id="transferTitle" data-i18n="transfer">Settings file</h2><div class="actions"><button id="export" type="button" data-i18n="export">Export</button><button id="import" type="button" data-i18n="import">Import</button></div></div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden aria-label="Import settings file">
+      <div id="importPreview" class="preview" hidden>
+        <p id="importSummary"></p>
+        <p class="hint" data-i18n="replaceHint">This replaces your current settings and saved websites.</p>
+        <div class="actions"><button id="confirmImport" type="button" data-i18n="replace">Replace settings</button><button id="cancelImport" type="button" data-i18n="cancel">Cancel</button></div>
+      </div>
+      <div id="repairBox" hidden><p class="hint" data-i18n="repairHint">Some saved values were invalid. Valid websites were kept. Review the list, then save the repaired settings.</p><button id="repair" type="button" data-i18n="repair">Save repaired settings</button></div>
+    </section>
+  </main>
+  <footer><p id="notice" role="status" aria-live="polite"></p><button id="retry" type="button" hidden data-i18n="retry">Retry</button></footer>
+</body>
+</html>

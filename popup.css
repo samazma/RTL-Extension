@@ -1,0 +1,68 @@
+@import url("./tokens.css");
+@import url("./base.css");
+html { width: 380px; min-width: 320px; margin-inline: auto; }
+body { width: 100%; }
+header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); padding: var(--space-2xs) var(--space-md); border-bottom: 1px solid var(--color-rule); }
+.brand, .header-actions, .master { display: flex; align-items: center; gap: var(--space-xs); }
+.brand { min-width: 0; }
+.brand img { flex: none; }
+h1 { font-size: var(--text-title); white-space: nowrap; line-height: 1.4; }
+h2 { font-size: var(--text-sm); line-height: 1.4; }
+.master { font-size: var(--text-xs); min-height: 32px; cursor: pointer; }
+main { padding-inline: var(--space-md); }
+section { padding-block: var(--space-xs); border-bottom: 1px solid var(--color-rule); }
+.current { display: grid; gap: var(--space-2xs); }
+.site-title, .section-heading, .setting-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); min-width: 0; }
+#hostname { display: block; min-width: 0; font-size: var(--text-domain); line-height: 1.25; font-weight: 650; overflow-wrap: anywhere; }
+#pageStatus { color: var(--color-muted); font-size: var(--text-xs); }
+.hint { color: var(--color-muted); font-size: var(--text-xs); line-height: 1.45; }
+#matchedRule { overflow-wrap: anywhere; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+button { min-height: 32px; padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--color-field-edge); border-radius: var(--radius-input); color: var(--color-ink); background: var(--color-paper); line-height: 1.45; cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { background: var(--color-paper-2); }
+button:active:not(:disabled) { transform: translateY(1px); background: var(--color-paper-3); }
+button.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+button.primary:hover:not(:disabled) { background: var(--color-accent-hover); }
+button.quiet, .remove { padding-inline: var(--space-xs); }
+button:disabled, input:disabled, select:disabled { color: var(--color-disabled-ink); background: var(--color-disabled-fill); border-color: var(--color-disabled-edge); cursor: not-allowed; }
+button.primary:disabled { color: var(--color-disabled-ink); background: var(--color-disabled-fill); border-color: var(--color-disabled-edge); }
+input[type="text"], select { width: 100%; min-width: 0; min-height: 32px; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-field-edge); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); }
+input::placeholder { color: var(--color-muted); opacity: 1; }
+input[aria-invalid="true"] { border-color: var(--color-error); }
+input[type="checkbox"], input[type="radio"] { margin: 0; width: 16px; height: 16px; accent-color: var(--color-accent); flex: none; }
+input[role="switch"] { appearance: none; position: relative; width: 32px; height: 20px; border: 1px solid var(--color-field-edge); border-radius: var(--radius-switch); background: var(--color-paper-3); cursor: pointer; }
+input[role="switch"]::before { content: ""; position: absolute; inset-inline-start: 2px; inset-block-start: 2px; width: 14px; height: 14px; border-radius: var(--radius-switch); background: var(--color-ink-2); transition: transform var(--dur-micro) var(--ease-out); }
+input[role="switch"]:checked { background: var(--color-accent); border-color: var(--color-accent); }
+input[role="switch"]:checked::before { background: var(--color-accent-ink); transform: translateX(12px); }
+[dir="rtl"] input[role="switch"]:checked::before { transform: translateX(-12px); }
+.mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs); margin: var(--space-2xs) 0 0; border: 0; padding: 0; }
+.mode label { display: flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 32px; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-field-edge); border-radius: var(--radius-input); cursor: pointer; }
+.mode label:has(:checked) { background: var(--color-paper-2); border-color: var(--color-accent); }
+.mode label:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs) var(--space-xs); margin-top: var(--space-2xs); }
+.options > .direction-row, .options > .help-row, .options > label:last-of-type { grid-column: 1 / -1; }
+.check { display: flex; align-items: center; gap: var(--space-xs); min-height: 24px; cursor: pointer; }
+.check:has(:disabled) { color: var(--color-disabled-ink); cursor: not-allowed; }
+.direction-row select { width: 176px; }
+.help-row { display: block; }
+.help-row p { display: inline; }
+.section-heading { margin-bottom: var(--space-2xs); }
+.count { color: var(--color-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+ul { list-style: none; margin: 0 0 var(--space-2xs); padding: 0; max-height: 64px; overflow-y: auto; }
+li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); min-height: 32px; }
+li bdi { min-width: 0; overflow-wrap: anywhere; }
+.remove { font-size: var(--text-xs); }
+.add-row { display: flex; gap: var(--space-xs); }
+.add-row input { flex: 1; }
+#domainHint { margin-top: var(--space-2xs); }
+.transfer { padding-block: var(--space-2xs); }
+.transfer-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.transfer .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.transfer button { min-width: 68px; }
+.preview, #repairBox { margin-top: var(--space-xs); padding-top: var(--space-xs); border-top: 1px solid var(--color-rule); }
+.preview p, #repairBox p { margin-bottom: var(--space-xs); }
+footer { padding: var(--space-3xs) var(--space-md); }
+footer p { font-size: var(--text-xs); line-height: 1.45; }
+footer[data-error="true"] { color: var(--color-error); }
+#retry { margin-top: var(--space-xs); }
+@media (max-width: 379px) { html { width: 100%; } .direction-row select { width: 156px; } }

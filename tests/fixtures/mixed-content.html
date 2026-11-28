@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="UTF-8"><title>Mixed paragraphs — RTL fixture</title>
+<style>body{font:16px/1.7 Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 20px}pre,code{font-family:Consolas,monospace;direction:ltr}table{border-collapse:collapse}td,th{border:1px solid #aaa;padding:8px}input,textarea,[contenteditable]{border:1px solid #888;padding:10px;margin:8px 0}button{padding:8px}.site-left{direction:ltr!important;text-align:left!important} .site-rtl{direction:rtl!important;unicode-bidi:plaintext!important}</style>
+<script src="fixture.js" defer></script></head><body dir="ltr" style="direction:ltr;text-align:left">
+<h1>Mixed paragraphs / الفقرات المختلطة</h1>
+<p id="arabic">هذه فقرة عربية تحتوي على English words ثم تكمل بالعربية.</p>
+<p id="english">This English paragraph contains كلمات عربية and continues in English.</p>
+<p id="neutral">123 — هذه فقرة تبدأ بأرقام وعلامات محايدة.</p>
+<p id="inlineCode">Text with <code id="code" style="font-family:Consolas;direction:ltr"><span id="codeSpan" dir="rtl" class="site-rtl">const answer = 42;</span></code> stays protected.</p>
+<pre id="pre">function example() { return 'عربي'; }</pre>
+<main id="modernMain" dir="ltr" class="site-left"><article id="modernArticle" class="site-left"><section id="modernSection" dir="ltr"><div id="modernDiv" dir="ltr" class="site-left">English then نص عربي <span id="modernSpan" dir="ltr" class="site-left">Mixed نص داخل span</span></div></section></article></main>
+<svg id="mediaSvg" width="12" height="12" viewBox="0 0 12 12"><path d="M1 1h10v10H1z"/></svg>
+<img id="mediaImg" alt="fixture" width="1" height="1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+<video id="mediaVideo" width="12" height="12"></video><canvas id="mediaCanvas" width="12" height="12"></canvas><iframe id="mediaFrame" title="Fixture frame" srcdoc="&lt;p&gt;Frame&lt;/p&gt;"></iframe>
+<table id="table"><tr><th>First</th><th>Second</th></tr><tr><td><p id="tableText">نص داخل جدول</p></td><td>English</td></tr></table>
+<label>Email <input id="email" type="email" value="person@example.com" style="direction:ltr"></label>
+<label>URL <input id="url" type="url" value="https://example.com"></label>
+<label>Phone <input id="tel" type="tel" value="+1 555 123 4567"></label>
+<label>Number <input id="number" type="number" value="123"></label>
+<label>Password <input id="password" type="password" value="example"></label>
+<p><button id="add" type="button">Add dynamic paragraph and editor</button></p><div id="dynamic"></div>
+<p id="fixtureStatus" role="status">Fixture ready. This page does not load the extension itself.</p>
+</body></html>

@@ -1,0 +1,30 @@
+# Local design reports and generated browser screenshots
+/.hallmark/
+/qa/
+
+# Node dependencies and test output
+node_modules/
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# Packaged extensions and private signing keys
+*.zip
+*.crx
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local environment and temporary files
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="UTF-8"><title>Writing editors — RTL fixture</title>
+<style>body{font:16px/1.7 Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 20px}[contenteditable],textarea,input,[role=textbox]{display:block;border:1px solid #888;min-height:38px;padding:10px;margin:8px 0}.monaco-editor,.CodeMirror,.cm-editor,pre,code{direction:ltr;font-family:Consolas,monospace}button{padding:8px}</style>
+<script src="fixture.js" defer></script></head><body>
+<h1>Modern writing editors / محررات الكتابة</h1>
+<div id="editable" contenteditable="true"><p id="editArabic">فقرة عربية English داخل محرر</p><p id="editEnglish">English paragraph مع كلمات عربية</p></div>
+<div id="emptyEditable" contenteditable>محرر بخاصية فارغة English</div>
+<div id="plaintext" contenteditable="plaintext-only">English then عربي
+هذه فقرة عربية جديدة</div>
+<div id="textbox" role="textbox" tabindex="0">Modern role textbox / حقل نص</div>
+<label>Text field <input id="textInput" type="text" value="عربي English"></label>
+<label>Textarea <textarea id="textarea">English ثم العربية
+فقرة عربية then English</textarea></label>
+<div class="monaco-editor"><div id="monaco" contenteditable="true" role="textbox">let x = 1;</div></div>
+<div class="CodeMirror"><textarea id="cmOld">const code = true;</textarea></div>
+<div class="cm-editor"><div id="cmNew" contenteditable="true" role="textbox">function test() {}</div></div>
+<pre><code id="editableCode" contenteditable="true">code remains code</code></pre>
+<input id="technicalRole" type="email" role="textbox" value="test@example.com">
+<p><button id="add" type="button">Add dynamic paragraph and editor</button></p><div id="dynamic"></div>
+<p id="fixtureStatus" role="status">Test typing, selection, paste and Enter manually. Editor class fixtures are not actual Monaco/CodeMirror installations.</p>
+</body></html>
