@@ -34,10 +34,11 @@ test('legacy and new exports round trip; future versions and malformed files fai
   assert.equal(parsed.data.settings.paragraphDirection, 'rtl');
   const data = S.validate({ ...S.defaults(), settings: { paragraphDirection: 'auto' } });
   assert.deepEqual(S.parseImport(JSON.stringify(S.exportData(data))).data, data);
+  assert.deepEqual(S.parseImport(JSON.stringify({ ...S.exportData(data), version: '1.1.0' })).data, data);
   for (const text of ['{', 'null', '{}', JSON.stringify({ ...S.exportData(data), schemaVersion: 999 }), JSON.stringify({ ...old, sites: [1] })]) assert.throws(() => S.parseImport(text));
   assert.throws(() => S.parseImport(' '.repeat(S.MAX_FILE_BYTES + 1)), { code: 'fileSize' });
 });
-test('sync quotas measure UTF-8 and per-item/total/count limits', () => {
+test('storage quotas measure UTF-8 and per-item/total/count limits', () => {
   assert.throws(() => S.assertQuota({ sites: ['ع'.repeat(5000)] }), { code: 'quota' });
   assert.throws(() => S.assertQuota({ a: 'abc', b: 'def' }, { QUOTA_BYTES: 8 }), { code: 'quota' });
   assert.throws(() => S.assertQuota({ a: 1, b: 2 }, { MAX_ITEMS: 1 }), { code: 'quota' });

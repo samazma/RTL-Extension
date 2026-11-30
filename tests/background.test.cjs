@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { S, backgroundHarness } = require('./helpers.cjs');
+const { S, backgroundHarness, flush } = require('./helpers.cjs');
 const update = patch => ({ action: 'rtl:update', ...patch });
 test('concurrent patches merge with latest data instead of overwriting each other', async () => {
   const h = backgroundHarness();
@@ -13,11 +13,11 @@ test('concurrent patches merge with latest data instead of overwriting each othe
 });
 test('failed save is reported and queue recovers without success or partial import', async () => {
   const h = backgroundHarness(); const original = h.state;
-  const save = h.chrome.storage.sync.set;
-  h.chrome.storage.sync.set = async () => { throw Error('quota'); };
+  const save = h.chrome.storage.local.set;
+  h.chrome.storage.local.set = async () => { throw Error('quota'); };
   assert.equal((await h.send(update({ kind: 'value', key: 'language', value: 'ar' }))).success, false);
   assert.deepEqual(h.state, original);
-  h.chrome.storage.sync.set = save;
+  h.chrome.storage.local.set = save;
   assert.equal((await h.send(update({ kind: 'value', key: 'language', value: 'ar' }))).success, true);
   const before = h.state;
   assert.equal((await h.send(update({ kind: 'import', text: JSON.stringify({ _rtlEnforcerExport: true, version: '1.0.0', sites: [12], language: 'xx' }) }))).success, false);
@@ -55,4 +55,14 @@ test('old unsafe option removed on a successful import', async () => {
   const h = backgroundHarness(); const data = S.defaults(); data.settings.forceRightAlign = true;
   const response = await h.send(update({ kind: 'import', text: JSON.stringify({ ...data, _rtlEnforcerExport: true, version: '1.0.0' }) }));
   assert.equal(response.success, true); assert.equal(Object.hasOwn(h.state.settings, 'forceRightAlign'), false);
+});
+
+test('local storage is used for read, update and install without touching sync', async () => {
+  const h = backgroundHarness();
+  Object.defineProperty(h.chrome.storage, 'sync', { get() { throw Error('Cloud storage must never be accessed'); } });
+  assert.equal((await h.send({ action: 'rtl:read' })).success, true);
+  assert.equal((await h.send({ action: 'rtl:update', kind: 'value', key: 'language', value: 'ar' })).success, true);
+  assert.equal(h.state.language, 'ar');
+  h.installed({ reason: 'update' }); await flush();
+  assert.equal(h.state.language, 'ar');
 });

@@ -91,7 +91,7 @@
     const ticket = ++revision;
     const operation = (async () => {
       let raw;
-      try { raw = await chrome.storage.sync.get(null); }
+      try { raw = await chrome.storage.local.get(null); }
       catch (error) { if (ticket !== revision) return latestRefresh; throw error; }
       // Message handlers must wait for the newest read, not continue with stale state.
       if (ticket !== revision) return latestRefresh;
@@ -104,7 +104,7 @@
   }
   globalThis.__rtlEnforcer = { buildCSS };
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'sync' || !Object.keys(changes).some(key => ['enabled', 'sites', 'mode', 'settings'].includes(key))) return;
+    if (area !== 'local' || !Object.keys(changes).some(key => ['enabled', 'sites', 'mode', 'settings'].includes(key))) return;
     if (changes.enabled?.newValue === false) { commandRevision++; temporary = false; lastError = null; remove(); }
     refresh().catch(() => { lastError = 'storage'; remove(); });
   });

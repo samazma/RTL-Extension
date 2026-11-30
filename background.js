@@ -8,13 +8,13 @@ function ordered(task) {
   return result;
 }
 async function persist(next, raw) {
-  S.assertQuota({ ...raw, ...next }, chrome.storage.sync);
-  await chrome.storage.sync.set(next);
+  S.assertQuota({ ...raw, ...next }, chrome.storage.local);
+  await chrome.storage.local.set(next);
   return next;
 }
 async function update(message) {
   return ordered(async () => {
-    const raw = await chrome.storage.sync.get(null);
+    const raw = await chrome.storage.local.get(null);
     let next = S.readStored(raw);
     switch (message.kind) {
       case 'value':
@@ -38,7 +38,7 @@ async function update(message) {
 }
 async function badge() {
   try {
-    const data = S.readStored(await chrome.storage.sync.get(null));
+    const data = S.readStored(await chrome.storage.local.get(null));
     await chrome.action.setBadgeText({ text: data.enabled ? String(data.sites.length) : 'OFF' });
     await chrome.action.setBadgeBackgroundColor({ color: data.enabled ? '#315b77' : '#66727e' });
   } catch (error) { console.warn('RTL Enforcer: badge unavailable', error); }
@@ -64,20 +64,20 @@ async function page(message) {
 }
 chrome.runtime.onInstalled.addListener(details => {
   ordered(async () => {
-    const raw = await chrome.storage.sync.get(null);
+    const raw = await chrome.storage.local.get(null);
     const next = details.reason === 'install' && !Object.keys(raw).length ? S.validate(S.defaults()) : S.readStored(raw);
     await persist(next, raw);
   }).then(badge).catch(error => console.error('RTL Enforcer: initialization failed', error));
 });
 chrome.runtime.onStartup.addListener(badge);
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'sync' && ('enabled' in changes || 'sites' in changes)) badge();
+  if (area === 'local' && ('enabled' in changes || 'sites' in changes)) badge();
 });
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.tab || sender.id !== chrome.runtime.id) return;
   let task;
   if (message?.action === 'rtl:read') task = writes.then(async () => {
-    const raw = await chrome.storage.sync.get(null);
+    const raw = await chrome.storage.local.get(null);
     const data = S.readStored(raw);
     let needsRepair = false;
     try { S.validate(raw, true); } catch { needsRepair = true; }

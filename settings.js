@@ -102,7 +102,7 @@
     return { data, legacy };
   }
   function exportData(data) {
-    return { _rtlEnforcerExport: true, version: '1.1.0', exportedAt: new Date().toISOString(), ...validate(data) };
+    return { _rtlEnforcerExport: true, version: '1.1.1', exportedAt: new Date().toISOString(), ...validate(data) };
   }
   scope.RTLSettings = Object.freeze({ MAX_FILE_BYTES, DEFAULTS, defaults, fail, normalizeDomain, matchingRule, validate, readStored, assertQuota, parseImport, exportData });
   if (typeof module !== 'undefined' && module.exports) module.exports = scope.RTLSettings;

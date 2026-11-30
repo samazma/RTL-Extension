@@ -15,7 +15,7 @@ const i18n = {
     noEffect:'Select at least one text effect below.', matched:'Matching rule: ', loading:'Loading…', saving:'Working…', saved:'Settings saved.', applied:'Page status updated.', ready:'Ready.',
     downloaded:'Settings file prepared for download.', preview:'Review the imported settings below.', summary:'Websites: {n}, {mode}, {direction}', legacy:'Old settings supported; the unsafe layout option will be removed.',
     errors:{ domain:'Enter a valid website domain, for example example.com.', duplicate:'This website is already saved.', format:'Invalid settings. Check the file and try again.', version:'This settings version is not supported.',
-      quota:'Settings exceed the browser’s sync limit. Remove some websites and retry.', fileSize:'Choose a JSON file smaller than 100 KB.', storage:'Could not save or load settings. Retry.',
+      quota:'Settings are too large. Remove some websites and retry.', fileSize:'Choose a JSON file smaller than 100 KB.', storage:'Could not save or load settings. Retry.',
       cancelled:'A newer action cancelled this request. Retry if needed.', conflict:'The website repeatedly removed the text styles. Turn the extension off and on to retry.',
       unsupported:'This page cannot be changed. Open a regular website.', noTab:'No active tab is available.', apply:'Could not apply the text settings. Reload the website and retry.', disabled:'Enable the extension first.', file:'Could not read the file. Choose it again.' }
   },
@@ -32,7 +32,7 @@ const i18n = {
     noEffect:'اختر تأثيرًا واحدًا للنص على الأقل.', matched:'القاعدة المطابقة: ', loading:'جارٍ التحميل…', saving:'جارٍ تنفيذ الطلب…', saved:'تم حفظ الإعدادات.', applied:'تم تحديث حالة الصفحة.', ready:'جاهز.',
     downloaded:'تم تجهيز ملف الإعدادات للتنزيل.', preview:'راجع الإعدادات المستوردة أدناه.', summary:'المواقع: {n}، {mode}، {direction}', legacy:'ملف قديم مدعوم؛ سيُزال منه خيار التخطيط المضر.',
     errors:{ domain:'أدخل نطاق موقع صالحًا، مثل example.com.', duplicate:'هذا الموقع محفوظ بالفعل.', format:'الإعدادات غير صالحة. راجع الملف ثم أعد المحاولة.', version:'إصدار ملف الإعدادات هذا غير مدعوم.',
-      quota:'تجاوزت الإعدادات حد مزامنة المتصفح. احذف بعض المواقع ثم أعد المحاولة.', fileSize:'اختر ملف JSON أصغر من 100 كيلوبايت.', storage:'تعذرت قراءة الإعدادات أو حفظها. أعد المحاولة.',
+      quota:'حجم الإعدادات أكبر من المسموح. احذف بعض المواقع ثم أعد المحاولة.', fileSize:'اختر ملف JSON أصغر من 100 كيلوبايت.', storage:'تعذرت قراءة الإعدادات أو حفظها. أعد المحاولة.',
       cancelled:'ألغى إجراء أحدث هذا الطلب. أعد المحاولة عند الحاجة.', conflict:'يحذف الموقع أنماط النص بصورة متكررة. أوقف الإضافة ثم فعّلها لإعادة المحاولة.',
       unsupported:'لا يمكن تعديل هذه الصفحة. افتح موقع ويب عاديًا.', noTab:'لا يوجد تبويب نشط متاح.', apply:'تعذر تطبيق خيارات النص. أعد تحميل الموقع ثم حاول مجددًا.', disabled:'فعّل الإضافة أولًا.', file:'تعذرت قراءة الملف. اختره مجددًا.' }
   }
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, 'downloaded'));
   chrome.storage.onChanged.addListener((_changes, area) => {
-    if (area !== 'sync') return;
+    if (area !== 'local') return;
     storagePending = true;
     if (!busy) run(load, 'ready');
   });

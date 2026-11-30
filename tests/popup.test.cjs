@@ -72,7 +72,7 @@ test('storage changes while busy refresh the global switch and available actions
   h.context.chrome.storage.onChanged.addListener = fn => { onChanged = fn; };
   h.ready(); await flush(); blockStatus = true;
   const action = h.evaluate("change({kind:'value',key:'mode',value:'inputs'})"); await flush();
-  state.enabled = false; onChanged({ enabled: { newValue: false } }, 'sync');
+  state.enabled = false; onChanged({ enabled: { newValue: false } }, 'local');
   releaseStatus(); await action;
   assert.equal(reads, 2); assert.equal(h.elements.get('enabled').checked, false);
   assert.equal(h.elements.get('temporary').disabled, true);
@@ -91,8 +91,8 @@ test('a second storage event during resync is read before busy ends', async () =
   h.context.chrome.storage.onChanged.addListener = fn => { onChanged = fn; };
   h.ready(); await flush(); h.context.pause = () => new Promise(resolve => { finishTask = resolve; });
   const action = h.evaluate('run(pause)');
-  state.enabled = false; onChanged({ enabled: { newValue: false } }, 'sync'); finishTask(); await flush();
-  state.language = 'ar'; onChanged({ language: { newValue: 'ar' } }, 'sync'); finishRead(); await action;
+  state.enabled = false; onChanged({ enabled: { newValue: false } }, 'local'); finishTask(); await flush();
+  state.language = 'ar'; onChanged({ language: { newValue: 'ar' } }, 'local'); finishRead(); await action;
   assert.equal(reads, 3); assert.equal(h.evaluate('busy'), false);
   assert.equal(h.evaluate('data.language'), 'ar'); assert.equal(h.elements.get('enabled').checked, false);
   assert.equal(h.elements.get('pageStatus').textContent, 'الإضافة متوقفة.');
@@ -107,7 +107,7 @@ test('resynchronizing after a failed save preserves its error and retry while up
   h.context.chrome.storage.onChanged.addListener = fn => { onChanged = fn; };
   h.ready(); await flush();
   const action = h.evaluate("change({kind:'value',key:'mode',value:'inputs'})"); await flush();
-  state.enabled = false; onChanged({ enabled: { newValue: false } }, 'sync'); failSave(); await action;
+  state.enabled = false; onChanged({ enabled: { newValue: false } }, 'local'); failSave(); await action;
   assert.equal(h.elements.get('enabled').checked, false); assert.equal(h.evaluate('data.mode'), 'full');
   assert.match(h.elements.get('notice').textContent, /Could not save/);
   assert.equal(h.elements.get('retry').hidden, false); assert.equal(h.evaluate('busy'), false);
@@ -122,4 +122,15 @@ test('all existing text settings stay directly visible without disclosure contro
   }
   assert.ok(source('popup.css').includes('min-width: 320px'));
   assert.doesNotMatch(source('popup.css'), /100vw|transition:\s*all/);
+});
+
+
+test('privacy boundary forbids cloud storage and outbound extension-page connections', () => {
+  for (const file of ['background.js', 'content.js', 'popup.js', 'settings.js']) {
+    assert.doesNotMatch(source(file), /storage\.sync|\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/);
+  }
+  const manifest = JSON.parse(source('manifest.json'));
+  assert.match(manifest.content_security_policy.extension_pages, /connect-src 'none'/);
+  assert.match(manifest.content_security_policy.extension_pages, /default-src 'self'/);
+  assert.equal(S.exportData(S.validate(S.defaults())).version, manifest.version);
 });

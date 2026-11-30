@@ -24,14 +24,14 @@ function contentHarness(raw = S.validate(S.defaults()), hostname = 'claude.ai') 
   const observers = [];
   const doc = { documentElement: element('HTML'), head: element('HEAD'), createElement: element };
   doc.documentElement.attributes = { dir: 'ltr', style: 'color: red' };
-  const chrome = { storage: { sync: { get: async () => clone(state) }, onChanged: { addListener: fn => { storageListener = fn; } } },
+  const chrome = { storage: { local: { get: async () => clone(state) }, onChanged: { addListener: fn => { storageListener = fn; } } },
     runtime: { onMessage: { addListener: fn => { messageListener = fn; } } } };
   const context = vm.createContext({ RTLSettings: S, chrome, document: doc, location: { hostname }, console, setTimeout, clearTimeout,
     MutationObserver: class { constructor(fn) { this.callback = fn; this.active = false; observers.push(this); } observe() { this.active = true; } disconnect() { this.active = false; } } });
   const code = source('content.js'); vm.runInContext(code, context);
   return { doc, chrome, context, observers, repeat: () => vm.runInContext(code, context),
     set(raw) { state = clone(raw); },
-    change(changes, area = 'sync') { storageListener(changes, area); },
+    change(changes, area = 'local') { storageListener(changes, area); },
     send(message) { return new Promise(resolve => messageListener(message, {}, resolve)); },
     css(config) { return context.__rtlEnforcer.buildCSS(config); } };
 }
@@ -39,7 +39,7 @@ function backgroundHarness(raw = S.validate(S.defaults())) {
   let state = clone(raw), listener, installed;
   const saved = [], sent = [], injections = [];
   const chrome = {
-    storage: { sync: { get: async () => clone(state), set: async data => { saved.push(clone(data)); state = { ...state, ...clone(data) }; } }, onChanged: { addListener() {} } },
+    storage: { local: { get: async () => clone(state), set: async data => { saved.push(clone(data)); state = { ...state, ...clone(data) }; } }, onChanged: { addListener() {} } },
     runtime: { id: 'test-extension', onMessage: { addListener: fn => { listener = fn; } }, onInstalled: { addListener: fn => { installed = fn; } }, onStartup: { addListener() {} } },
     action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} },
     tabs: { query: async () => [{ id: 3, url: 'https://claude.ai/' }], sendMessage: async (...args) => { sent.push(args); return { success: true, status: { applied: true } }; } },

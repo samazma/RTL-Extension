@@ -1,6 +1,7 @@
 # Local design reports and generated browser screenshots
 /.hallmark/
 /qa/
+/store-publishing/
 
 # Node dependencies and test output
 node_modules/

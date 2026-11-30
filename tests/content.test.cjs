@@ -37,17 +37,17 @@ test('manual apply uses same sheet; language changes preserve it; global off cle
   h.set(S.validate({ sites: [] })); h.change({ enabled: { newValue: true } }); await flush();
   assert.equal((await h.send({ action: 'rtl:status' })).status.temporary, false);
 });
-test('local-area changes and duplicate injection do not create listeners/sheets', async () => {
+test('sync-area changes and duplicate injection do not create listeners/sheets', async () => {
   const h = contentHarness(); await flush(); const count = h.observers.length;
-  h.repeat(); h.change({ enabled: {} }, 'local'); await flush();
+  h.repeat(); h.change({ enabled: {} }, 'sync'); await flush();
   assert.equal(h.observers.length, count); assert.equal(h.doc.head.children.length, 1);
 });
 test('a late older storage read cannot reactivate disabled settings', async () => {
   const h = contentHarness(); await flush();
   let resolveOld;
-  h.chrome.storage.sync.get = () => new Promise(resolve => { resolveOld = resolve; });
+  h.chrome.storage.local.get = () => new Promise(resolve => { resolveOld = resolve; });
   h.change({ settings: {} });
-  h.chrome.storage.sync.get = async () => S.validate({ sites: ['claude.ai'], enabled: false });
+  h.chrome.storage.local.get = async () => S.validate({ sites: ['claude.ai'], enabled: false });
   h.change({ enabled: { newValue: false } }); await flush();
   resolveOld(S.validate(S.defaults())); await flush();
   assert.equal(h.doc.head.children.length, 0);
@@ -74,9 +74,9 @@ test('CSS covers modern editable roots, automatic bidi, protected descendants an
 test('pending manual command waits for newer disabled state', async () => {
   const h = contentHarness(S.validate({ sites: [] })); await flush();
   let resolveOld;
-  h.chrome.storage.sync.get = () => new Promise(resolve => { resolveOld = resolve; });
+  h.chrome.storage.local.get = () => new Promise(resolve => { resolveOld = resolve; });
   const manual = h.send({ action: 'rtl:temporary', enabled: true });
-  h.chrome.storage.sync.get = async () => S.validate({ sites: [], enabled: false });
+  h.chrome.storage.local.get = async () => S.validate({ sites: [], enabled: false });
   h.change({ enabled: { newValue: false } }); await flush();
   resolveOld(S.validate({ sites: [] }));
   assert.equal((await manual).error, 'disabled');
@@ -84,9 +84,9 @@ test('pending manual command waits for newer disabled state', async () => {
 });
 test('stale rejected reads cannot remove a newer valid sheet', async () => {
   const h = contentHarness(); await flush(); let rejectOld;
-  h.chrome.storage.sync.get = () => new Promise((_resolve, reject) => { rejectOld = reject; });
+  h.chrome.storage.local.get = () => new Promise((_resolve, reject) => { rejectOld = reject; });
   h.change({ settings: {} });
-  h.chrome.storage.sync.get = async () => S.validate(S.defaults());
+  h.chrome.storage.local.get = async () => S.validate(S.defaults());
   h.change({ sites: {} }); await flush(); rejectOld(Error('old failure')); await flush();
   assert.equal(h.doc.head.children.length, 1);
 });
@@ -94,9 +94,9 @@ test('newer temporary commands win even when earlier storage reads finish last',
   for (const latest of [false, true]) {
     const on = S.validate({ sites: [] }), h = contentHarness(on); await flush();
     let finishOld;
-    h.chrome.storage.sync.get = () => new Promise(resolve => { finishOld = resolve; });
+    h.chrome.storage.local.get = () => new Promise(resolve => { finishOld = resolve; });
     const oldCommand = h.send({ action: 'rtl:temporary', enabled: !latest });
-    h.chrome.storage.sync.get = async () => on;
+    h.chrome.storage.local.get = async () => on;
     const newer = await h.send({ action: 'rtl:temporary', enabled: latest });
     assert.equal(newer.success, true); assert.equal(newer.status.temporary, latest);
     finishOld(on);
@@ -110,11 +110,11 @@ test('newer temporary commands win even when earlier storage reads finish last',
 test('global OFF then ON invalidates a pending enable instead of reviving it', async () => {
   const on = S.validate({ sites: [] }), h = contentHarness(on); await flush();
   let finishOld;
-  h.chrome.storage.sync.get = () => new Promise(resolve => { finishOld = resolve; });
+  h.chrome.storage.local.get = () => new Promise(resolve => { finishOld = resolve; });
   const pending = h.send({ action: 'rtl:temporary', enabled: true });
-  h.chrome.storage.sync.get = async () => S.validate({ sites: [], enabled: false });
+  h.chrome.storage.local.get = async () => S.validate({ sites: [], enabled: false });
   h.change({ enabled: { newValue: false } }); await flush();
-  h.chrome.storage.sync.get = async () => on;
+  h.chrome.storage.local.get = async () => on;
   h.change({ enabled: { newValue: true } }); await flush();
   finishOld(on);
   assert.equal((await pending).error, 'cancelled');

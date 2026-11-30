@@ -15,7 +15,7 @@ const mock = `
   globalThis.fixtureState = { enabled:true, sites:['rtl.test'], mode:'full', language:'en', schemaVersion:2, settings:{dirRtl:true,paragraphDirection:'auto',textAlignRight:false,arabicFonts:true,rtlTables:false} };
   globalThis.fixtureListeners = [];
   globalThis.chrome = {
-    storage: { sync: { get:async()=>structuredClone(fixtureState) }, onChanged:{addListener:fn=>fixtureListeners.push(fn)} },
+    storage: { local: { get:async()=>structuredClone(fixtureState) }, onChanged:{addListener:fn=>fixtureListeners.push(fn)} },
     runtime: {
       onMessage:{addListener:fn=>globalThis.fixtureMessage=fn},
       sendMessage:async message=>{
@@ -33,7 +33,7 @@ const mock = `
       }
     }
   };
-  globalThis.fixtureSet = async patch=>{Object.assign(fixtureState,patch);fixtureListeners.forEach(fn=>fn(Object.fromEntries(Object.entries(patch).map(([key,newValue])=>[key,{newValue}])), 'sync')); await new Promise(r=>setTimeout(r,30));};
+  globalThis.fixtureSet = async patch=>{Object.assign(fixtureState,patch);fixtureListeners.forEach(fn=>fn(Object.fromEntries(Object.entries(patch).map(([key,newValue])=>[key,{newValue}])), 'local')); await new Promise(r=>setTimeout(r,30));};
 `;
 async function connect(url) {
   const socket = new WebSocket(url); let id = 0; const pending = new Map();
